@@ -2,6 +2,8 @@
 
 A clean, efficient Flutter application for calculating tips based on the pre-tax bill amount.
 
+![App Screenshot](https://raw.githubusercontent.com/erickveil/tareyton/refs/heads/master/meta/terytonScreenGrab.jpg)
+
 ## Features
 
 - **Pre-tax Calculation:** Easily calculate tips based on the net amount of your bill before tax is added.
