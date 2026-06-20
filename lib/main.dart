@@ -34,6 +34,7 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
 
   double _tipAmount = 0.0;
   double _totalAmount = 0.0;
+  double _netTaxAmount = 0.0;
   double _selectedPercentage = 0.0;
 
   void _calculateTip(double percentage) {
@@ -43,7 +44,8 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
     setState(() {
       _selectedPercentage = percentage;
       _tipAmount = net * (percentage / 100);
-      _totalAmount = net + tax + _tipAmount;
+      _netTaxAmount = net + tax;
+      _totalAmount = _netTaxAmount + _tipAmount;
     });
   }
 
@@ -64,54 +66,70 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
       body: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              controller: _netController,
-              decoration: const InputDecoration(
-                labelText: 'Net Amount (Pre-tax)',
-                prefixText: '\$ ',
-                border: OutlineInputBorder(),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _netController,
+                      decoration: const InputDecoration(
+                        labelText: 'Net Amount (Pre-tax)',
+                        prefixText: '\$ ',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      onChanged: (_) => _calculateTip(_selectedPercentage),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: _taxController,
+                      decoration: const InputDecoration(
+                        labelText: 'Tax Amount',
+                        prefixText: '\$ ',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      onChanged: (_) => _calculateTip(_selectedPercentage),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _buildTipButton(10),
+                        _buildTipButton(15),
+                        _buildTipButton(20),
+                      ],
+                    ),
+                    const SizedBox(height: 32),
+                    if (_selectedPercentage > 0) ...[
+                      _buildResultCard(
+                        'Tip ($_selectedPercentage%)',
+                        _tipAmount,
+                        Colors.teal.shade50,
+                      ),
+                      const SizedBox(height: 16),
+                      _buildResultCard(
+                        'Total (Net + Tax + Tip)',
+                        _totalAmount,
+                        Colors.teal.shade100,
+                        isTotal: true,
+                      ),
+                      const SizedBox(height: 8),
+                      _buildResultCard(
+                        'Checksum (Net + Tax)',
+                        _netTaxAmount,
+                        Colors.grey.shade50,
+                        isTotal: false,
+                        lowContrast: true,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) => _calculateTip(_selectedPercentage),
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: _taxController,
-              decoration: const InputDecoration(
-                labelText: 'Tax Amount',
-                prefixText: '\$ ',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) => _calculateTip(_selectedPercentage),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildTipButton(10),
-                _buildTipButton(15),
-                _buildTipButton(20),
-              ],
-            ),
-            const SizedBox(height: 32),
-            if (_selectedPercentage > 0) ...[
-              _buildResultCard(
-                'Tip ($_selectedPercentage%)',
-                _tipAmount,
-                Colors.teal.shade50,
-              ),
-              const SizedBox(height: 16),
-              _buildResultCard(
-                'Total (Net + Tax + Tip)',
-                _totalAmount,
-                Colors.teal.shade100,
-                isTotal: true,
-              ),
-            ],
-            const Spacer(),
             ElevatedButton.icon(
               onPressed: () {
                 _netController.clear();
@@ -119,6 +137,7 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
                 setState(() {
                   _tipAmount = 0.0;
                   _totalAmount = 0.0;
+                  _netTaxAmount = 0.0;
                   _selectedPercentage = 0.0;
                 });
               },
@@ -149,13 +168,19 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
     );
   }
 
-  Widget _buildResultCard(String title, double amount, Color bgColor, {bool isTotal = false}) {
+  Widget _buildResultCard(String title, double amount, Color bgColor, {bool isTotal = false, bool lowContrast = false}) {
     final String formattedAmount = amount.toStringAsFixed(2);
     return Card(
       color: bgColor,
-      elevation: isTotal ? 4 : 1,
+      elevation: lowContrast ? 0 : (isTotal ? 4 : 1),
       child: ListTile(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: lowContrast ? Colors.grey.shade600 : null,
+          ),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -164,11 +189,11 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
               style: TextStyle(
                 fontSize: isTotal ? 24 : 20,
                 fontWeight: isTotal ? FontWeight.bold : FontWeight.normal,
-                color: Colors.teal.shade900,
+                color: lowContrast ? Colors.grey.shade500 : Colors.teal.shade900,
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.copy, size: 20),
+              icon: Icon(Icons.copy, size: 20, color: lowContrast ? Colors.grey.shade400 : null),
               onPressed: () => _copyToClipboard(formattedAmount, title),
               tooltip: 'Copy amount',
             ),

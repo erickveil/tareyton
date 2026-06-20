@@ -25,6 +25,8 @@ void main() {
     expect(find.text('\$15.00'), findsOneWidget);
     // Verify total calculation (100 + 10 + 15 = 125.00)
     expect(find.text('\$125.00'), findsOneWidget);
+    // Verify checksum (100 + 10 = 110.00)
+    expect(find.text('\$110.00'), findsOneWidget);
 
     // Tap 20% button
     await tester.tap(find.text('20%'));
@@ -34,5 +36,7 @@ void main() {
     expect(find.text('\$20.00'), findsOneWidget);
     // Verify updated total (100 + 10 + 20 = 130.00)
     expect(find.text('\$130.00'), findsOneWidget);
+    // Verify checksum still shows (100 + 10 = 110.00)
+    expect(find.text('\$110.00'), findsOneWidget);
   });
 }
