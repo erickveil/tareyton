@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 void main() {
   runApp(const TipCalculatorApp());
@@ -32,10 +33,24 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
   final TextEditingController _netController = TextEditingController();
   final TextEditingController _taxController = TextEditingController();
 
+  String _appVersion = '';
   double _tipAmount = 0.0;
   double _totalAmount = 0.0;
   double _netTaxAmount = 0.0;
   double _selectedPercentage = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    setState(() {
+      _appVersion = info.version;
+    });
+  }
 
   void _calculateTip(double percentage) {
     final double net = double.tryParse(_netController.text) ?? 0.0;
@@ -145,6 +160,16 @@ class _TipCalculatorPageState extends State<TipCalculatorPage> {
               label: const Text('Clear All'),
               style: ElevatedButton.styleFrom(
                 foregroundColor: Colors.red,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Center(
+              child: Text(
+                _appVersion.isNotEmpty ? 'v$_appVersion' : '',
+                style: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],
